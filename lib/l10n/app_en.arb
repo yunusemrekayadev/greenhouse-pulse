@@ -1,0 +1,117 @@
+{
+  "@@locale": "en",
+  "app": "Greenhouse Pulse",
+  "overview": "Overview",
+  "timeline": "Timeline",
+  "settings": "Settings",
+  "refresh": "Refresh readings",
+  "heading": "Greenhouse climate",
+  "north": "North greenhouse",
+  "south": "South greenhouse",
+  "sensor": "Sensor",
+  "six": "6 hours",
+  "twelve": "12 hours",
+  "day": "24 hours",
+  "temperature": "Temperature",
+  "humidity": "Humidity",
+  "readingAge": "Latest reading at {time}",
+  "noReadings": "No readings in the last 24 hours",
+  "current": "Recent reading",
+  "stale": "Sensor reading is older than 20 minutes.",
+  "target": "Target {low}–{high}",
+  "trend": "Sensor trend",
+  "normal": "Within target",
+  "outside": "Outside target",
+  "missing": "No readings",
+  "samples": "{count, plural, =1{1 reading} other{{count} readings}}",
+  "bucket": "{minutes}-minute windows",
+  "missCount": "{count, plural, =1{1 gap} other{{count} gaps}}",
+  "alertCount": "{count, plural, =1{1 outside target} other{{count} outside target}}",
+  "average": "Average",
+  "actualRange": "Min–max",
+  "empty": "Choose a sensor to view its readings.",
+  "offline": "Showing the last saved readings for this view.",
+  "offlineOther": "This view has no saved readings. Connect and refresh to load it.",
+  "unavailable": "The telemetry service could not be reached.",
+  "invalid": "Check the input and try again.",
+  "unauthorized": "The access key was rejected.",
+  "storage": "Could not access protected storage on this device.",
+  "configError": "The telemetry endpoint is misconfigured.",
+  "loading": "Loading readings",
+  "connectInfo": "Connect to view telemetry for this greenhouse.",
+  "connect": "Connect",
+  "accessKey": "Read access key",
+  "disconnect": "Disconnect",
+  "demo": "Simulated sensors",
+  "simulateOffline": "Simulate an offline connection",
+  "appearance": "Appearance",
+  "language": "Language",
+  "light": "Light",
+  "dark": "Dark",
+  "system": "System",
+  "lastSync": "Updated at {time}",
+  "trendSummary": "{metric} trend with {gaps} missing windows",
+  "connectKeyHelp": "Enter the read key from your greenhouse operator.",
+  "@readingAge": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "@lastSync": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "@target": {
+    "placeholders": {
+      "low": {
+        "type": "String"
+      },
+      "high": {
+        "type": "String"
+      }
+    }
+  },
+  "@samples": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@missCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@alertCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@bucket": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "@trendSummary": {
+    "placeholders": {
+      "metric": {
+        "type": "String"
+      },
+      "gaps": {
+        "type": "int"
+      }
+    }
+  }
+}
