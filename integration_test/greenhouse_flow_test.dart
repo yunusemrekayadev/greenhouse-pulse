@@ -46,7 +46,7 @@ Future<void> scrollTo(WidgetTester tester, Finder target) async {
   final scroll = find
       .descendant(of: find.byType(PageBody), matching: find.byType(Scrollable))
       .first;
-  final visible = target.hitTestable().first;
+  final visible = target.hitTestable();
   for (
     var tryIndex = 0;
     tryIndex < 21 && visible.evaluate().isEmpty;
@@ -55,5 +55,5 @@ Future<void> scrollTo(WidgetTester tester, Finder target) async {
     await tester.drag(scroll, const Offset(0, -110));
     await tester.pumpAndSettle();
   }
-  expect(visible, findsOneWidget);
+  expect(visible, findsWidgets);
 }
