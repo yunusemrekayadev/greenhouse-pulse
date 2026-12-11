@@ -7,6 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'core/preferences.dart';
 import 'core/services.dart';
+import 'core/theme.dart';
 import 'features/telemetry/presentation/controller.dart';
 import 'features/telemetry/presentation/dashboard.dart';
 import 'features/telemetry/presentation/settings.dart';
@@ -108,30 +109,8 @@ class _GreenhouseAppState extends ConsumerState<GreenhouseApp> {
       supportedLocales: AppLocalizations.supportedLocales,
       locale: Locale(appearance.language),
       themeMode: appearance.theme,
-      theme: _theme(Brightness.light),
-      darkTheme: _theme(Brightness.dark),
+      theme: buildPulseTheme(Brightness.light),
+      darkTheme: buildPulseTheme(Brightness.dark),
     );
   }
-}
-
-ThemeData _theme(Brightness brightness) {
-  final light = brightness == Brightness.light;
-  final colors = ColorScheme.fromSeed(
-    seedColor: const Color(0xff27624b),
-    brightness: brightness,
-    surface: light ? const Color(0xfff7faf3) : const Color(0xff171e19),
-    secondaryContainer: light
-        ? const Color(0xffdce9d9)
-        : const Color(0xff324138),
-  );
-  return ThemeData(
-    useMaterial3: true,
-    colorScheme: colors,
-    inputDecorationTheme: const InputDecorationTheme(
-      border: OutlineInputBorder(),
-    ),
-    cardTheme: CardThemeData(
-      color: light ? const Color(0xffedf4e8) : const Color(0xff232e26),
-    ),
-  );
 }

@@ -4,9 +4,35 @@ Greenhouse Pulse helps small greenhouse teams see how temperature and humidity m
 
 [![Greenhouse Pulse CI](https://github.com/yunusemrekayadev/greenhouse-pulse/actions/workflows/ci.yml/badge.svg)](https://github.com/yunusemrekayadev/greenhouse-pulse/actions/workflows/ci.yml)
 
-| Overview | Timeline |
-| --- | --- |
-| <img src="docs/screenshots/overview.png" width="300" alt="The dashboard shows latest greenhouse temperature and humidity, with gaps and threshold crossings on a time-series chart"> | <img src="docs/screenshots/timeline.png" width="300" alt="The timeline lists measurement windows with observed minimum and maximum values and an explicit missing window"> |
+## Screenshots
+
+### Light theme
+
+| Overview | Sensor trend | Timeline |
+| --- | --- | --- |
+| <img src="docs/screenshots/overview.png" width="200" alt="Overview with the greenhouse hero, sensor and range controls, and temperature and humidity cards with target status"> | <img src="docs/screenshots/trend.png" width="200" alt="Sensor trend chart with the target band, gaps, and readings outside the target"> | <img src="docs/screenshots/timeline.png" width="200" alt="Timeline of measurement windows with status icons, averages, and min–max ranges"> |
+
+| Settings |
+| --- |
+| <img src="docs/screenshots/settings.png" width="200" alt="Settings with preference and data source cards"> |
+
+### Dark theme
+
+| Overview | Sensor trend | Timeline |
+| --- | --- | --- |
+| <img src="docs/screenshots/overview-dark.png" width="200" alt="Overview with the greenhouse hero, sensor and range controls, and temperature and humidity cards with target status in the dark theme"> | <img src="docs/screenshots/trend-dark.png" width="200" alt="Sensor trend chart with the target band, gaps, and readings outside the target in the dark theme"> | <img src="docs/screenshots/timeline-dark.png" width="200" alt="Timeline of measurement windows with status icons, averages, and min–max ranges in the dark theme"> |
+
+| Settings |
+| --- |
+| <img src="docs/screenshots/settings-dark.png" width="200" alt="Settings with preference and data source cards in the dark theme"> |
+
+### Turkish
+
+| Genel bakış | Sensör eğilimi | Zaman çizelgesi (koyu) | Ayarlar (koyu) |
+| --- | --- | --- | --- |
+| <img src="docs/screenshots/overview-tr.png" width="200" alt="Turkish overview"> | <img src="docs/screenshots/trend-tr.png" width="200" alt="Turkish sensor trend"> | <img src="docs/screenshots/timeline-tr-dark.png" width="200" alt="Turkish timeline in the dark theme"> | <img src="docs/screenshots/settings-tr-dark.png" width="200" alt="Turkish settings in the dark theme"> |
+
+Every screen is also captured as `*-tr.png` and `*-tr-dark.png` in [`docs/screenshots`](docs/screenshots).
 
 ## Features
 
@@ -16,6 +42,15 @@ Greenhouse Pulse helps small greenhouse teams see how temperature and humidity m
 - Distinguish older sensor readings from an offline app. The last successfully loaded view is encrypted on the device and labeled when displayed offline.
 - Use English or Turkish, with light, dark, and system appearance. The timeline provides a text view of the graph’s measurements and gaps.
 - Seed a day of fictional readings or keep the simulator running to generate new readings every five minutes.
+
+## Design and theming
+
+The interface uses Material 3 with a deep leaf-green palette, a sunlight amber accent, a warm heat color for temperature, and a cool water color for humidity. All tokens live in [`lib/core/theme.dart`](lib/core/theme.dart).
+
+- `buildPulseTheme(Brightness)` derives the color scheme from a green seed (`#2E6B4F`) with tuned surfaces and styles cards, chips, filled inputs, segmented buttons, switches, the navigation bar, dialogs, and snack bars in one place.
+- The `PulsePalette` theme extension holds the hero gradient, the amber accent, the temperature and humidity colors, and the within-target and outside-target status colors. Each token has a light and a dark value, and widgets read them through `context.pulse`.
+- The trend chart draws each metric in its own color over a green target band and marks readings outside the target in the alert color. Timeline windows show a status icon for normal, outside, and missing windows.
+- The app follows the system light or dark mode by default, and Settings can force either one. Every screen is designed for both English and Turkish.
 
 ## Architecture
 
@@ -49,7 +84,7 @@ greenhouse-pulse/
 ├── docs/screenshots/
 ├── integration_test/         Android telemetry flow
 ├── lib/
-│   ├── core/                  Dependency wiring and preferences
+│   ├── core/                  Dependency wiring, preferences, and theme
 │   ├── features/telemetry/
 │   │   ├── data/              Simulator, API, and secure device storage
 │   │   ├── domain/            Readings, thresholds, and plot segments

@@ -51,5 +51,9 @@
   "system": "Sistem",
   "lastSync": "Güncelleme {time}",
   "trendSummary": "{metric} eğilimi, ölçüm olmayan {gaps} aralık",
-  "connectKeyHelp": "Sera sorumlusunun verdiği okuma anahtarını girin."
+  "connectKeyHelp": "Sera sorumlusunun verdiği okuma anahtarını girin.",
+  "preferences": "Tercihler",
+  "dataSource": "Veri kaynağı",
+  "latest": "Son ölçümler",
+  "windowsTitle": "Ölçüm aralıkları"
 }

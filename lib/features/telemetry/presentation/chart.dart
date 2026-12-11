@@ -2,6 +2,7 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 
+import '../../../core/theme.dart';
 import '../../../l10n/app_localizations.dart';
 import '../domain/telemetry.dart';
 import 'formatters.dart';
@@ -15,7 +16,13 @@ class TrendChart extends StatelessWidget {
   Widget build(BuildContext context) {
     final text = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
-    final colors = theme.colorScheme;
+    final palette = context.pulse;
+    final colors = theme.colorScheme.copyWith(
+      primary: palette.metric(metric),
+      primaryContainer: palette.ok.withValues(alpha: .35),
+      error: palette.alert,
+      outlineVariant: theme.colorScheme.outlineVariant.withValues(alpha: .6),
+    );
     final limit = snapshot.limit(metric);
     final runs = plotSegments(snapshot.buckets, metric);
     var low = limit.low;

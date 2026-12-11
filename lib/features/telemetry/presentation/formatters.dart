@@ -69,16 +69,20 @@ class PulseNotice extends StatelessWidget {
     final colors = Theme.of(context).colorScheme;
     return Container(
       margin: const EdgeInsets.symmetric(vertical: 6),
-      padding: const EdgeInsets.all(11),
+      padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
         color: colors.secondaryContainer,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(16),
       ),
       child: Semantics(
         liveRegion: true,
         child: Row(
           children: [
-            Icon(Icons.info_outline, color: colors.onSecondaryContainer),
+            Icon(
+              Icons.info_outline_rounded,
+              size: 20,
+              color: colors.onSecondaryContainer,
+            ),
             const SizedBox(width: 8),
             Expanded(
               child: Text(

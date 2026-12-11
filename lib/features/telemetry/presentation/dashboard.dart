@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/services.dart';
+import '../../../core/theme.dart';
 import '../../../l10n/app_localizations.dart';
 import '../domain/telemetry.dart';
 import 'chart.dart';
@@ -30,22 +31,27 @@ class _PulseShellState extends ConsumerState<PulseShell> {
     final connected = source.demo || state.session?.key != null;
     return Scaffold(
       appBar: AppBar(
-        title: Text(
-          text.app,
-          style: const TextStyle(fontWeight: FontWeight.w800),
+        titleSpacing: 16,
+        title: Row(
+          children: [
+            const PulseMark(),
+            const SizedBox(width: 10),
+            Flexible(child: Text(text.app, overflow: TextOverflow.ellipsis)),
+          ],
         ),
         actions: [
           if (connected)
             IconButton(
               tooltip: text.refresh,
               onPressed: state.loading ? null : controller.refresh,
-              icon: const Icon(Icons.refresh),
+              icon: const Icon(Icons.refresh_rounded),
             ),
           IconButton(
             tooltip: text.settings,
             onPressed: () => context.push('/settings'),
             icon: const Icon(Icons.settings_outlined),
           ),
+          const SizedBox(width: 4),
         ],
       ),
       bottomNavigationBar: connected
@@ -61,6 +67,7 @@ class _PulseShellState extends ConsumerState<PulseShell> {
                 ),
                 NavigationDestination(
                   icon: const Icon(Icons.view_timeline_outlined),
+                  selectedIcon: const Icon(Icons.view_timeline),
                   label: text.timeline,
                 ),
               ],
@@ -68,17 +75,25 @@ class _PulseShellState extends ConsumerState<PulseShell> {
           : null,
       body: PageBody(
         children: [
-          Text(
-            widget.tab == 0 ? text.heading : text.timeline,
-            style: Theme.of(context).textTheme.headlineMedium
-                ?.copyWith(fontWeight: FontWeight.w800, letterSpacing: -.8),
-          ),
-          if (source.demo && widget.tab == 0)
-            Text(text.demo, style: Theme.of(context).textTheme.bodyMedium),
-          const SizedBox(height: 12),
+          if (widget.tab == 0)
+            _Hero(demo: source.demo, selection: state.selection)
+          else
+            Padding(
+              padding: const EdgeInsets.only(bottom: 14),
+              child: Text(
+                text.timeline,
+                style: Theme.of(context).textTheme.headlineMedium,
+              ),
+            ),
           if (connected) _SelectionBar(state.selection),
           if (state.loading)
-            LinearProgressIndicator(semanticsLabel: text.loading),
+            Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(99),
+                child: LinearProgressIndicator(semanticsLabel: text.loading),
+              ),
+            ),
           if (state.issue case final issue?)
             PulseNotice(
               issue == PulseIssue.unavailable
@@ -88,8 +103,11 @@ class _PulseShellState extends ConsumerState<PulseShell> {
                   : errorLabel(text, issue),
             ),
           if (!connected && !state.loading) ...[
-            Text(text.connectInfo),
-            const SizedBox(height: 12),
+            Text(
+              text.connectInfo,
+              style: Theme.of(context).textTheme.bodyLarge,
+            ),
+            const SizedBox(height: 14),
             FilledButton.icon(
               onPressed: () => context.push('/settings'),
               icon: const Icon(Icons.key_outlined),
@@ -99,7 +117,7 @@ class _PulseShellState extends ConsumerState<PulseShell> {
           if (snapshot != null) ...[
             if (widget.tab == 0) ...[
               _Latest(snapshot, now: ref.read(clockProvider)()),
-              const SizedBox(height: 14),
+              const SizedBox(height: 16),
             ],
             _MetricPicker(
               metric: _metric,
@@ -120,14 +138,103 @@ class _PulseShellState extends ConsumerState<PulseShell> {
     final text = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
     return [
-      Text(
-        text.bucket(snapshot.selection.period.minutes),
-        style: theme.textTheme.titleMedium,
+      Padding(
+        padding: const EdgeInsets.fromLTRB(4, 4, 4, 10),
+        child: Text(
+          text.bucket(snapshot.selection.period.minutes),
+          style: theme.textTheme.titleMedium,
+        ),
       ),
-      const SizedBox(height: 6),
       for (final point in snapshot.buckets.reversed)
         _BucketCard(point, snapshot, _metric),
     ];
+  }
+}
+
+class _Hero extends StatelessWidget {
+  const _Hero({required this.demo, required this.selection});
+  final bool demo;
+  final Selection selection;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = AppLocalizations.of(context)!;
+    final theme = Theme.of(context);
+    final palette = context.pulse;
+    return Container(
+      margin: const EdgeInsets.only(bottom: 16),
+      clipBehavior: Clip.antiAlias,
+      decoration: BoxDecoration(
+        gradient: palette.hero,
+        borderRadius: BorderRadius.circular(28),
+      ),
+      child: Stack(
+        children: [
+          Positioned(
+            right: -24,
+            bottom: -30,
+            child: Icon(
+              Icons.spa_outlined,
+              size: 140,
+              color: palette.onHero.withValues(alpha: 0.1),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.all(20),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  text.heading,
+                  style: theme.textTheme.headlineMedium?.copyWith(
+                    color: palette.onHero,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  zoneLabel(text, selection.zone),
+                  style: theme.textTheme.bodyLarge?.copyWith(
+                    color: palette.onHeroMuted,
+                  ),
+                ),
+                if (demo) ...[
+                  const SizedBox(height: 12),
+                  DecoratedBox(
+                    decoration: BoxDecoration(
+                      color: palette.accent,
+                      borderRadius: BorderRadius.circular(999),
+                    ),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 5,
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(
+                            Icons.sensors_rounded,
+                            size: 16,
+                            color: palette.onAccent,
+                          ),
+                          const SizedBox(width: 6),
+                          Text(
+                            text.demo,
+                            style: theme.textTheme.labelLarge?.copyWith(
+                              color: palette.onAccent,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
   }
 }
 
@@ -139,53 +246,59 @@ class _SelectionBar extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final text = AppLocalizations.of(context)!;
     final controller = ref.read(pulseProvider.notifier);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        InputDecorator(
-          decoration: InputDecoration(
-            labelText: text.sensor,
-            contentPadding: const EdgeInsets.symmetric(
-              horizontal: 12,
-              vertical: 5,
-            ),
-          ),
-          child: DropdownButtonHideUnderline(
-            child: DropdownButton<Zone>(
-              key: const Key('zone-selector'),
-              value: selection.zone,
-              isExpanded: true,
-              items: [
-                for (final zone in Zone.values)
-                  DropdownMenuItem(
-                    value: zone,
-                    child: Text(zoneLabel(text, zone)),
-                  ),
-              ],
-              onChanged: (zone) {
-                if (zone != null) {
-                  controller.select((zone: zone, period: selection.period));
-                }
-              },
-            ),
-          ),
-        ),
-        const SizedBox(height: 8),
-        SegmentedButton<Period>(
-          showSelectedIcon: false,
-          segments: [
-            for (final period in Period.values)
-              ButtonSegment(
-                value: period,
-                label: Text(periodLabel(text, period)),
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          InputDecorator(
+            decoration: InputDecoration(
+              labelText: text.sensor,
+              prefixIcon: const Icon(Icons.sensors_rounded),
+              contentPadding: const EdgeInsets.symmetric(
+                horizontal: 12,
+                vertical: 5,
               ),
-          ],
-          selected: {selection.period},
-          onSelectionChanged: (choices) =>
-              controller.select((zone: selection.zone, period: choices.single)),
-        ),
-        const SizedBox(height: 8),
-      ],
+            ),
+            child: DropdownButtonHideUnderline(
+              child: DropdownButton<Zone>(
+                key: const Key('zone-selector'),
+                value: selection.zone,
+                isExpanded: true,
+                borderRadius: BorderRadius.circular(16),
+                items: [
+                  for (final zone in Zone.values)
+                    DropdownMenuItem(
+                      value: zone,
+                      child: Text(zoneLabel(text, zone)),
+                    ),
+                ],
+                onChanged: (zone) {
+                  if (zone != null) {
+                    controller.select((zone: zone, period: selection.period));
+                  }
+                },
+              ),
+            ),
+          ),
+          const SizedBox(height: 10),
+          SegmentedButton<Period>(
+            showSelectedIcon: false,
+            segments: [
+              for (final period in Period.values)
+                ButtonSegment(
+                  value: period,
+                  label: Text(periodLabel(text, period)),
+                ),
+            ],
+            selected: {selection.period},
+            onSelectionChanged: (choices) => controller.select((
+              zone: selection.zone,
+              period: choices.single,
+            )),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -200,11 +313,17 @@ class _MetricPicker extends StatelessWidget {
     final text = AppLocalizations.of(context)!;
     return Wrap(
       spacing: 8,
-      runSpacing: 4,
+      runSpacing: 6,
       children: [
         for (final item in Metric.values)
           ChoiceChip(
             key: ValueKey('metric-${item.name}'),
+            avatar: Icon(
+              metricIcon(item),
+              size: 18,
+              color: context.pulse.metric(item),
+            ),
+            showCheckmark: false,
             label: Text(metricLabel(text, item)),
             selected: metric == item,
             onSelected: (_) => onChange(item),
@@ -214,6 +333,11 @@ class _MetricPicker extends StatelessWidget {
   }
 }
 
+IconData metricIcon(Metric metric) => switch (metric) {
+  Metric.temperature => Icons.thermostat_rounded,
+  Metric.humidity => Icons.water_drop_outlined,
+};
+
 class _Latest extends StatelessWidget {
   const _Latest(this.snapshot, {required this.now});
   final Snapshot snapshot;
@@ -222,6 +346,7 @@ class _Latest extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = AppLocalizations.of(context)!;
+    final theme = Theme.of(context);
     final newest = snapshot.latest;
     if (newest == null) return PulseNotice(text.noReadings);
     final cards = [
@@ -235,21 +360,44 @@ class _Latest extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(
-          text.readingAge(clockLabel(context, newest.at)),
-          style: Theme.of(context).textTheme.labelLarge,
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 4),
+          child: Row(
+            children: [
+              Expanded(
+                child: Text(text.latest, style: theme.textTheme.titleMedium),
+              ),
+              Icon(
+                Icons.schedule_rounded,
+                size: 16,
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
+              const SizedBox(width: 4),
+              Flexible(
+                child: Text(
+                  text.readingAge(clockLabel(context, newest.at)),
+                  textAlign: TextAlign.end,
+                  style: theme.textTheme.labelMedium?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
+                ),
+              ),
+            ],
+          ),
         ),
         if (snapshot.stale(now)) PulseNotice(text.stale),
-        const SizedBox(height: 7),
+        const SizedBox(height: 10),
         LayoutBuilder(
           builder: (context, size) => size.maxWidth >= 265
-              ? Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Expanded(child: cards.first),
-                    const SizedBox(width: 10),
-                    Expanded(child: cards.last),
-                  ],
+              ? IntrinsicHeight(
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Expanded(child: cards.first),
+                      const SizedBox(width: 12),
+                      Expanded(child: cards.last),
+                    ],
+                  ),
                 )
               : Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -271,39 +419,78 @@ class _MetricValue extends StatelessWidget {
   Widget build(BuildContext context) {
     final text = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
-    final colors = theme.colorScheme;
+    final palette = context.pulse;
+    final tint = palette.metric(metric);
     final normal = limit.contains(value);
+    final status = normal ? palette.ok : palette.alert;
     return Card(
-      elevation: 0,
       margin: EdgeInsets.zero,
       child: Padding(
-        padding: const EdgeInsets.all(11),
+        padding: const EdgeInsets.all(16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Icon(
-              metric == Metric.temperature
-                  ? Icons.thermostat
-                  : Icons.water_drop_outlined,
-              size: 21,
-              color: colors.primary,
+            Row(
+              children: [
+                Container(
+                  width: 38,
+                  height: 38,
+                  decoration: BoxDecoration(
+                    color: tint.withValues(alpha: 0.14),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Icon(metricIcon(metric), size: 21, color: tint),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    metricLabel(text, metric),
+                    style: theme.textTheme.labelLarge?.copyWith(
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                ),
+              ],
             ),
-            const SizedBox(height: 4),
-            Text(metricLabel(text, metric), style: theme.textTheme.labelLarge),
+            const SizedBox(height: 14),
             Text(
               readingLabel(context, metric, value),
               key: ValueKey('latest-${metric.name}'),
-              style: theme.textTheme.titleLarge?.copyWith(
+              style: theme.textTheme.headlineMedium?.copyWith(
                 fontWeight: FontWeight.w800,
-                letterSpacing: -.6,
+                letterSpacing: -1,
               ),
             ),
-            const SizedBox(height: 2),
-            Text(
-              normal ? text.normal : text.outside,
-              style: theme.textTheme.labelMedium?.copyWith(
-                color: normal ? colors.primary : colors.error,
-                fontWeight: FontWeight.w700,
+            const SizedBox(height: 8),
+            DecoratedBox(
+              decoration: BoxDecoration(
+                color: status.withValues(alpha: 0.13),
+                borderRadius: BorderRadius.circular(999),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      normal
+                          ? Icons.check_circle_rounded
+                          : Icons.warning_amber_rounded,
+                      size: 14,
+                      color: status,
+                    ),
+                    const SizedBox(width: 4),
+                    Flexible(
+                      child: Text(
+                        normal ? text.normal : text.outside,
+                        style: theme.textTheme.labelMedium?.copyWith(
+                          color: status,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
           ],
@@ -323,58 +510,116 @@ class _Trend extends StatelessWidget {
     final text = AppLocalizations.of(context)!;
     final limit = snapshot.limit(metric);
     final theme = Theme.of(context);
+    final palette = context.pulse;
+    final alerts = snapshot.outsideCount(metric);
     return Card(
-      elevation: 0,
       margin: EdgeInsets.zero,
       child: Padding(
-        padding: const EdgeInsets.all(13),
+        padding: const EdgeInsets.all(16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(
-              text.trend,
-              style: theme.textTheme.titleLarge?.copyWith(
-                fontWeight: FontWeight.w800,
-              ),
+            Row(
+              children: [
+                Icon(
+                  Icons.show_chart_rounded,
+                  color: palette.metric(metric),
+                  size: 22,
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(text.trend, style: theme.textTheme.titleLarge),
+                ),
+              ],
             ),
+            const SizedBox(height: 2),
             Text(
               text.bucket(snapshot.selection.period.minutes),
-              style: theme.textTheme.bodySmall,
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: 14),
             if (snapshot.gaps == snapshot.buckets.length)
               Text(text.missing)
             else
               TrendChart(snapshot, metric),
-            const SizedBox(height: 9),
-            Text(
-              text.target(
-                decimal(context, limit.low, digits: 0),
-                readingLabel(context, metric, limit.high, digits: 0),
-              ),
-            ),
+            const SizedBox(height: 14),
             Wrap(
-              spacing: 12,
-              runSpacing: 4,
+              spacing: 8,
+              runSpacing: 8,
               children: [
-                Text(
-                  text.missCount(snapshot.gaps),
-                  key: const Key('gap-count'),
-                ),
-                Text(
-                  text.alertCount(snapshot.outsideCount(metric)),
-                  style: TextStyle(
-                    color: snapshot.outsideCount(metric) > 0
-                        ? theme.colorScheme.error
-                        : theme.colorScheme.onSurface,
+                _Stat(
+                  icon: Icons.track_changes_rounded,
+                  label: text.target(
+                    decimal(context, limit.low, digits: 0),
+                    readingLabel(context, metric, limit.high, digits: 0),
                   ),
+                  color: palette.ok,
+                ),
+                _Stat(
+                  key: const Key('gap-count'),
+                  icon: Icons.signal_wifi_bad_rounded,
+                  label: text.missCount(snapshot.gaps),
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
+                _Stat(
+                  icon: Icons.warning_amber_rounded,
+                  label: text.alertCount(alerts),
+                  color: alerts > 0
+                      ? palette.alert
+                      : theme.colorScheme.onSurfaceVariant,
                 ),
               ],
             ),
-            const SizedBox(height: 6),
+            const SizedBox(height: 12),
             Text(
               text.lastSync(clockLabel(context, snapshot.generatedAt)),
-              style: theme.textTheme.bodySmall,
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _Stat extends StatelessWidget {
+  const _Stat({
+    required this.icon,
+    required this.label,
+    required this.color,
+    super.key,
+  });
+  final IconData icon;
+  final String label;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.1),
+        borderRadius: BorderRadius.circular(10),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(icon, size: 15, color: color),
+            const SizedBox(width: 5),
+            Flexible(
+              child: Text(
+                label,
+                style: theme.textTheme.labelMedium?.copyWith(
+                  color: color,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
             ),
           ],
         ),
@@ -392,37 +637,105 @@ class _BucketCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = AppLocalizations.of(context)!;
+    final theme = Theme.of(context);
+    final palette = context.pulse;
     final values = bucket.metric(metric);
+    final outside = values?.outside(snapshot.limit(metric)) ?? false;
     final outcome = values == null
         ? text.missing
-        : values.outside(snapshot.limit(metric))
+        : outside
         ? text.outside
         : text.normal;
+    final status = values == null
+        ? theme.colorScheme.onSurfaceVariant
+        : outside
+        ? palette.alert
+        : palette.ok;
     return Card(
-      elevation: 0,
+      margin: const EdgeInsets.only(bottom: 10),
       child: Padding(
-        padding: const EdgeInsets.all(12),
-        child: Column(
+        padding: const EdgeInsets.all(14),
+        child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              bucketLabel(context, bucket, snapshot.selection.period.minutes),
-              style: Theme.of(context).textTheme.titleMedium
-                  ?.copyWith(fontWeight: FontWeight.w700),
+            Container(
+              width: 40,
+              height: 40,
+              decoration: BoxDecoration(
+                color: status.withValues(alpha: 0.13),
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Icon(
+                values == null
+                    ? Icons.signal_wifi_bad_rounded
+                    : outside
+                    ? Icons.warning_amber_rounded
+                    : Icons.check_circle_outline_rounded,
+                color: status,
+                size: 21,
+              ),
             ),
-            Text(outcome),
-            if (values != null) ...[
-              Text(
-                '${text.average} · ${readingLabel(context, metric, values.mean)}',
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    bucketLabel(
+                      context,
+                      bucket,
+                      snapshot.selection.period.minutes,
+                    ),
+                    style: theme.textTheme.titleSmall,
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    outcome,
+                    style: theme.textTheme.labelLarge?.copyWith(color: status),
+                  ),
+                  if (values != null) ...[
+                    const SizedBox(height: 6),
+                    Text(
+                      '${text.average} · ${readingLabel(context, metric, values.mean)}',
+                      style: theme.textTheme.bodyMedium,
+                    ),
+                    Text(
+                      '${text.actualRange} · ${decimal(context, values.min)}–${readingLabel(context, metric, values.max)}',
+                      style: theme.textTheme.bodyMedium,
+                    ),
+                    Text(
+                      text.samples(bucket.count),
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: theme.colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
+                ],
               ),
-              Text(
-                '${text.actualRange} · ${decimal(context, values.min)}–${readingLabel(context, metric, values.max)}',
-              ),
-              Text(text.samples(bucket.count)),
-            ],
+            ),
           ],
         ),
       ),
+    );
+  }
+}
+
+/// The app mark: a sprouting leaf on the greenhouse gradient.
+class PulseMark extends StatelessWidget {
+  const PulseMark({this.size = 34, super.key});
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = context.pulse;
+    return Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(
+        gradient: palette.hero,
+        borderRadius: BorderRadius.circular(size * 0.3),
+      ),
+      child: Icon(Icons.spa_rounded, color: palette.accent, size: size * 0.58),
     );
   }
 }

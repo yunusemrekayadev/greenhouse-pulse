@@ -113,5 +113,9 @@
         "type": "int"
       }
     }
-  }
+  },
+  "preferences": "Preferences",
+  "dataSource": "Data source",
+  "latest": "Latest readings",
+  "windowsTitle": "Measurement windows"
 }
